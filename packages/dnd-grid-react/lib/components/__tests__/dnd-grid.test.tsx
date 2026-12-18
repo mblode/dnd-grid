@@ -512,6 +512,74 @@ describe("DndGrid", () => {
         )
       ).not.toThrow();
     });
+
+    // Duplicate ids break React keys and layout lookups, so the grid keeps
+    // the first item with an id and drops the rest, with validation on or off.
+    describe("duplicate ids with validation off", () => {
+      const duplicateLayout: Layout = [
+        { id: "a", x: 0, y: 0, w: 2, h: 1 },
+        { id: "b", x: 2, y: 0, w: 1, h: 1 },
+        { id: "a", x: 4, y: 3, w: 3, h: 2 },
+      ];
+
+      it("keeps the first item and drops the later ones", () => {
+        const consoleError = vi
+          .spyOn(console, "error")
+          .mockImplementation(() => undefined);
+        const onLayoutChange = vi.fn();
+        renderGrid(
+          <DndGrid
+            {...defaultProps}
+            layout={duplicateLayout}
+            onLayoutChange={onLayoutChange}
+            validation={false}
+          >
+            <div key="a">A</div>
+            <div key="b">B</div>
+          </DndGrid>
+        );
+
+        const itemA = screen.getByTestId("grid-item-a");
+        expect(itemA).toHaveAttribute("data-x", "0");
+        expect(itemA).toHaveAttribute("data-w", "2");
+        expect(itemA).toHaveAttribute("data-aria-setsize", "2");
+        expect(screen.getByTestId("grid-item-b")).toHaveAttribute(
+          "data-aria-setsize",
+          "2"
+        );
+        // The dropped duplicate (rows 3-4) no longer counts toward the rows.
+        expect(getGridElement()).toHaveAttribute("aria-rowcount", "1");
+        for (const [layout] of onLayoutChange.mock.calls as [Layout][]) {
+          expect(layout.filter((item) => item.id === "a")).toHaveLength(1);
+        }
+        consoleError.mockRestore();
+      });
+
+      it("logs a console error naming the duplicate id in development", () => {
+        const consoleError = vi
+          .spyOn(console, "error")
+          .mockImplementation(() => undefined);
+        renderGrid(
+          <DndGrid
+            {...defaultProps}
+            layout={duplicateLayout}
+            validation={false}
+          >
+            <div key="a">A</div>
+            <div key="b">B</div>
+          </DndGrid>
+        );
+
+        const messages = consoleError.mock.calls.map((call) => String(call[0]));
+        expect(
+          messages.filter((message) => message.includes('id "a"'))
+        ).toHaveLength(1);
+        expect(messages.some((message) => message.includes('id "b"'))).toBe(
+          false
+        );
+        consoleError.mockRestore();
+      });
+    });
   });
 
   describe("autoSize", () => {

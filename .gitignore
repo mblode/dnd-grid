@@ -41,3 +41,7 @@ yarn-error.log*
 # Stryker mutation testing
 .stryker-tmp/
 **/reports/mutation/
+
+# Playwright
+**/test-results/
+**/playwright-report/

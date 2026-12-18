@@ -6,15 +6,11 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { calcGridItemPosition, calcWHRaw, calcXY } from "../calculate-utils";
-import {
-  horizontalCompactor,
-  noCompactor,
-  verticalCompactor,
-} from "../compactors";
+import { horizontalCompactor, verticalCompactor } from "../compactors";
 import { fastHorizontalCompactor, fastVerticalCompactor } from "../extras";
 import { createLayoutEngine } from "../layout-engine";
 import { findOrGenerateResponsiveLayout } from "../responsive-utils";
-import type { Compactor, Layout, LayoutItem } from "../types";
+import type { Compactor, Layout } from "../types";
 import { cloneLayout, collides } from "../utils";
 
 const geometry = (layout: Layout) =>
@@ -255,58 +251,6 @@ describe("grid and pixel maths", () => {
         }
       ),
       { numRuns: 500 }
-    );
-  });
-});
-
-describe("termination", () => {
-  // Collision resolution recurses and compaction loops until no collision
-  // is left. On 40-item layouts with random moves, every compactor must
-  // finish well inside a frame budget.
-  it("compaction and moves finish quickly on large layouts", async () => {
-    const compactors = [...Object.values(packing), noCompactor];
-    await fc.assert(
-      fc.property(
-        fc.integer({ max: compactors.length - 1, min: 0 }),
-        layoutArb(12),
-        fc.array(
-          fc.record({
-            index: fc.nat(),
-            x: fc.integer({ max: 15, min: -3 }),
-            y: fc.integer({ max: 40, min: -3 }),
-          }),
-          { maxLength: 20 }
-        ),
-        (compactorIndex, base, moves) => {
-          const layout: LayoutItem[] = [];
-          for (let copy = 0; copy < 5; copy++) {
-            for (const item of base) {
-              layout.push({
-                ...item,
-                id: `${item.id}-${copy}`,
-                y: item.y + copy * 10,
-              });
-            }
-          }
-          fc.pre(layout.length > 0 && staticsDoNotOverlap(layout));
-          const engine = createLayoutEngine(
-            engineOptions(compactors[compactorIndex], 12)
-          );
-          const start = performance.now();
-          engine.setState({ layout });
-          engine.commands.reflow();
-          for (const move of moves) {
-            engine.commands.move({
-              id: layout[move.index % layout.length].id,
-              type: "move",
-              x: move.x,
-              y: move.y,
-            });
-          }
-          expect(performance.now() - start).toBeLessThan(1000);
-        }
-      ),
-      { numRuns: 100 }
     );
   });
 });

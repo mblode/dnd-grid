@@ -14,4 +14,6 @@ export default {
   jsonReporter: { fileName: "reports/mutation/mutation.json" },
   tempDirName: ".stryker-tmp",
   testRunner: "vitest",
+  // The termination test measures time, not results, and is slow per mutant.
+  vitest: { configFile: "vitest.stryker.config.ts" },
 };

@@ -50,7 +50,7 @@
     "test:mutation": "stryker run"
   },
   "dependencies": {
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@stryker-mutator/core": "^10.2.0",

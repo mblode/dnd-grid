@@ -1493,6 +1493,51 @@ describe("DndGrid", () => {
     });
   });
 
+  describe("resize from a handle", () => {
+    const resizeA = (
+      item: LayoutItem,
+      w: number,
+      h: number,
+      handle: "n" | "w"
+    ) => {
+      const ref = React.createRef<DndGrid>();
+      renderGrid(
+        <DndGrid
+          {...defaultProps}
+          compactor={verticalOverlapCompactor}
+          layout={[item]}
+          ref={ref}
+        >
+          <div key="a">A</div>
+        </DndGrid>
+      );
+      let result: Layout | null | undefined;
+      act(() => {
+        result = getGridHandle(ref).resize("a", w, h, { handle });
+      });
+      const [{ x, y, w: width, h: height }] = result ?? [];
+      return { h: height, w: width, x, y };
+    };
+
+    it("stops at column 0 and keeps the right edge from the west handle", () => {
+      expect(resizeA({ h: 1, id: "a", w: 3, x: 2, y: 0 }, 6, 1, "w")).toEqual({
+        h: 1,
+        w: 5,
+        x: 0,
+        y: 0,
+      });
+    });
+
+    it("stops at row 0 and keeps the bottom edge from the north handle", () => {
+      expect(resizeA({ h: 1, id: "a", w: 1, x: 0, y: 3 }, 1, 6, "n")).toEqual({
+        h: 4,
+        w: 1,
+        x: 0,
+        y: 0,
+      });
+    });
+  });
+
   describe("ref forwarding", () => {
     it("forwards innerRef to container", () => {
       const ref = React.createRef<HTMLDivElement>();

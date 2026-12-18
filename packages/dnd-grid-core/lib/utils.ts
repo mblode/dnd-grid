@@ -384,7 +384,9 @@ const resizeNorth: ResizeHandler = (
   return {
     left,
     width,
-    height: constrainHeight(top, currentSize.height, height),
+    // Past the top edge, stop there and keep the bottom edge, as resizeWest
+    // does for the left edge.
+    height: top < 0 ? currentSize.top + currentSize.height : height,
     top: constrainTop(top),
   };
 };
@@ -485,6 +487,11 @@ const ordinalResizeHandlerMap: Record<ResizeHandleAxis, ResizeHandler> = {
   nw: resizeNorthWest,
 };
 
+/**
+ * Resizes from one handle, keeping the opposite edge fixed and stopping at
+ * the top and left edges. Works in any unit: the grid passes columns and
+ * rows with `containerWidth: Infinity`, the item's drag handler passes pixels.
+ */
 export const resizeItemInDirection = (
   direction: ResizeHandleAxis,
   currentSize: Position,

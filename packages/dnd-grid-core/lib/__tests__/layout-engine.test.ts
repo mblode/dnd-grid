@@ -134,6 +134,15 @@ describe("createLayoutEngine resize handles", () => {
     });
   });
 
+  it("stops at row 0 when the north handle grows past it", () => {
+    expect(resize({ h: 1, w: 1, x: 0, y: 3 }, { h: 6, w: 1 }, "n")).toEqual({
+      h: 4,
+      w: 1,
+      x: 0,
+      y: 0,
+    });
+  });
+
   it("stops at column 0 when the west handle grows past it", () => {
     expect(resize({ h: 1, w: 3, x: 2, y: 0 }, { h: 1, w: 6 }, "w")).toEqual({
       h: 1,

@@ -47,6 +47,7 @@ import {
   type LayoutSyncWarnings,
   moveElement,
   noop,
+  resizeItemInDirection,
   sortLayoutItems,
   synchronizeLayoutWithChildren,
   withLayoutItem,
@@ -1003,24 +1004,17 @@ export const useDndGrid = <TData = unknown>(
       let nextH = h;
       const handle = options?.handle ?? "se";
       const [newLayout, l] = withLayoutItem(layout, id, (l) => {
-        x = l.x;
-        y = l.y;
-
-        if (["sw", "w", "nw", "n", "ne"].indexOf(handle) !== -1) {
-          if (["sw", "nw", "w"].indexOf(handle) !== -1) {
-            x = l.x + (l.w - nextW);
-            nextW = l.x !== x && x < 0 ? l.w : nextW;
-            x = Math.max(0, x);
-          }
-
-          if (["ne", "n", "nw"].indexOf(handle) !== -1) {
-            y = l.y + (l.h - nextH);
-            nextH = l.y !== y && y < 0 ? l.h : nextH;
-            y = Math.max(0, y);
-          }
-
-          shouldMoveItem = true;
-        }
+        const next = resizeItemInDirection(
+          handle,
+          { left: l.x, top: l.y, width: l.w, height: l.h },
+          { width: nextW, height: nextH },
+          Number.POSITIVE_INFINITY
+        );
+        x = next.left;
+        y = next.top;
+        nextW = next.width;
+        nextH = next.height;
+        shouldMoveItem = x !== l.x || y !== l.y;
 
         if (preventCollision && !allowOverlap) {
           const collisions = getAllCollisions(layout, {
@@ -1351,24 +1345,17 @@ export const useDndGrid = <TData = unknown>(
       let x: number | undefined;
       let y: number | undefined;
       const [newLayout, l] = withLayoutItem(layout, id, (l) => {
-        x = l.x;
-        y = l.y;
-
-        if (["sw", "w", "nw", "n", "ne"].indexOf(handle) !== -1) {
-          if (["sw", "nw", "w"].indexOf(handle) !== -1) {
-            x = l.x + (l.w - w);
-            w = l.x !== x && x < 0 ? l.w : w;
-            x = Math.max(0, x);
-          }
-
-          if (["ne", "n", "nw"].indexOf(handle) !== -1) {
-            y = l.y + (l.h - h);
-            h = l.y !== y && y < 0 ? l.h : h;
-            y = Math.max(0, y);
-          }
-
-          shouldMoveItem = true;
-        }
+        const next = resizeItemInDirection(
+          handle,
+          { left: l.x, top: l.y, width: l.w, height: l.h },
+          { width: w, height: h },
+          Number.POSITIVE_INFINITY
+        );
+        x = next.left;
+        y = next.top;
+        w = next.width;
+        h = next.height;
+        shouldMoveItem = x !== l.x || y !== l.y;
 
         if (preventCollision && !allowOverlap) {
           const collisions = getAllCollisions(layout, {

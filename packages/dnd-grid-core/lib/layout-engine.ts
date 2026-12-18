@@ -21,6 +21,7 @@ import {
   getAllCollisions,
   getLayoutItem,
   moveElement,
+  resizeItemInDirection,
   withLayoutItem,
 } from "./utils";
 
@@ -522,26 +523,17 @@ export const createLayoutEngine = <TData = unknown>(
           context
         );
 
-        nextW = constrainedSize.w;
-        nextH = constrainedSize.h;
-
-        if (["sw", "w", "nw", "n", "ne"].includes(handle)) {
-          if (["sw", "nw", "w"].includes(handle)) {
-            // Grow leftward from the fixed right edge. Past column 0, stop
-            // at the edge, as resizeItemInDirection does for the React grid.
-            const left = l.x + (l.w - nextW);
-            nextW = left < 0 ? l.x + l.w : nextW;
-            nextX = Math.max(0, left);
-          }
-
-          if (["ne", "n", "nw"].includes(handle)) {
-            nextY = l.y + (l.h - nextH);
-            nextH = l.y !== nextY && (nextY ?? 0) < 0 ? l.h : nextH;
-            nextY = (nextY ?? 0) < 0 ? 0 : nextY;
-          }
-
-          shouldMoveItem = true;
-        }
+        const next = resizeItemInDirection(
+          handle,
+          { left: l.x, top: l.y, width: l.w, height: l.h },
+          { width: constrainedSize.w, height: constrainedSize.h },
+          Number.POSITIVE_INFINITY
+        );
+        nextW = next.width;
+        nextH = next.height;
+        nextX = next.left;
+        nextY = next.top;
+        shouldMoveItem = nextX !== l.x || nextY !== l.y;
 
         if (compactor.preventCollision && !compactor.allowOverlap) {
           const collisions = getAllCollisions(layout, {

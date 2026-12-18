@@ -650,6 +650,23 @@ describe("utils", () => {
       expect(result.left).toBeGreaterThanOrEqual(0);
     });
 
+    it("stops at the left edge and keeps the right edge for west resize", () => {
+      const position = { left: 10, top: 0, width: 100, height: 100 };
+      const result = resizeItemInDirection("w", position, { width: 200 }, 1000);
+      expect(result).toMatchObject({ left: 0, width: 110 });
+    });
+
+    it("stops at the top edge and keeps the bottom edge for north resize", () => {
+      const position = { left: 0, top: 50, width: 100, height: 100 };
+      const result = resizeItemInDirection(
+        "n",
+        position,
+        { height: 200 },
+        1000
+      );
+      expect(result).toMatchObject({ height: 150, top: 0 });
+    });
+
     it("handles corner resize ne", () => {
       const newSize = { ...currentSize, width: 150, height: 150 };
       const result = resizeItemInDirection("ne", currentSize, newSize, 1000);

@@ -46,12 +46,15 @@
     "check-types": "tsc --noEmit",
     "lint": "ultracite check",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:mutation": "stryker run"
   },
   "dependencies": {
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
     "fast-check": "^5.0.1",
     "typescript": "7.0.2",
     "ultracite": "7.9.3",

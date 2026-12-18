@@ -130,6 +130,10 @@ export const correctBounds = <TData>(
       l.w = bounds.cols;
     }
 
+    if (l.y < 0) {
+      l.y = 0;
+    }
+
     if (l.static) {
       while (getFirstCollision(collidesWith, l)) {
         l.y++;

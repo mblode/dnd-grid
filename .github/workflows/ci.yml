@@ -27,6 +27,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Floating promises
+        run: npm run lint:promises
+
       - name: Check action pins
         run: npm run check-action-pins
 
@@ -60,3 +63,30 @@ jobs:
       - name: Changeset Status
         if: github.head_ref != 'changeset-release/main'
         run: npx --no-install changeset status --since origin/main
+
+  # Browser journeys (drag, resize from each handle, keyboard, static items)
+  # against the example pages. A separate job so the unit gate stays fast.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build packages
+        run: npx turbo run build --filter=@dnd-grid/core --filter=@dnd-grid/react
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+
+      - name: E2E
+        run: npm run test:e2e --workspace=web

@@ -7,6 +7,7 @@ const PORT = 3123;
 
 export default defineConfig({
   testDir: "./e2e",
+  forbidOnly: Boolean(process.env.CI),
   fullyParallel: false,
   retries: 0,
   workers: 1,
@@ -18,7 +19,7 @@ export default defineConfig({
   webServer: {
     command: `npx next dev --port ${PORT}`,
     url: `http://localhost:${PORT}/dnd-grid`,
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },
 });

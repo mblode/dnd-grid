@@ -195,3 +195,63 @@ for (const [name, compactor] of Object.entries(compactors)) {
     });
   });
 }
+
+// Resizing pins the edge opposite the handle: west handles keep the right
+// edge, north handles the bottom edge, and east and south handles keep the
+// left and top edges. Growth past column 0 or row 0 stops at the edge rather
+// than sliding the item. One item and an overlap compactor, so nothing else
+// moves it. Without the default constraints too, since grid bounds would
+// otherwise clamp the size before the resize rule sees it.
+describe("createLayoutEngine resize keeps the opposite edge", () => {
+  it("for every handle and size", async () => {
+    await fc.assert(
+      fc.property(
+        fc.integer({ max: COLS - 1, min: 0 }),
+        fc.integer({ max: 10, min: 0 }),
+        fc.integer({ max: COLS, min: 1 }),
+        fc.integer({ max: 4, min: 1 }),
+        fc.integer({ max: 2 * COLS, min: 1 }),
+        fc.integer({ max: 16, min: 1 }),
+        fc.constantFrom(...HANDLES),
+        fc.boolean(),
+        (x, y, rawW, h, nextW, nextH, handle, withDefaults) => {
+          const w = Math.min(rawW, COLS - x);
+          const engine = createLayoutEngine({
+            ...options(verticalOverlapCompactor),
+            // The default grid-bounds constraint clamps first; without it the
+            // resize rule alone has to stop at the edges.
+            ...(withDefaults ? {} : { constraints: [] }),
+          });
+          engine.setState({ layout: [{ h, id: "a", w, x, y }] });
+          engine.commands.resize({
+            h: nextH,
+            handle,
+            id: "a",
+            type: "resize",
+            w: nextW,
+          });
+          const [after] = engine.getState().layout;
+
+          expect(after.x).toBeGreaterThanOrEqual(0);
+          expect(after.y).toBeGreaterThanOrEqual(0);
+          // Only grid bounds caps the east side; without it the right edge may
+          // pass cols, as it always could.
+          if (withDefaults) {
+            expect(after.x + after.w).toBeLessThanOrEqual(COLS);
+          }
+          if (handle.includes("w")) {
+            expect(after.x + after.w).toBe(x + w);
+          } else {
+            expect(after.x).toBe(x);
+          }
+          if (handle.includes("n")) {
+            expect(after.y + after.h).toBe(y + h);
+          } else {
+            expect(after.y).toBe(y);
+          }
+        }
+      ),
+      { numRuns: 500 }
+    );
+  });
+});

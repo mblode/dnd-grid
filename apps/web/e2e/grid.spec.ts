@@ -12,11 +12,27 @@ const box = async (locator: Locator) => {
   return rect;
 };
 
-// Waits for the spring animation to settle before reading positions.
+// Waits for the item to come to rest before reading positions: drag release
+// runs a JS spring (data-settling), and resize release runs a 200ms CSS
+// transform transition from the pointer's pixel position to the grid cell
+// (base.css), which no data attribute reports. A stalled frame on a busy CI
+// runner can hold that transition on its first frame for longer than one
+// poll, so box stability alone is not enough; wait for the animations too.
 const settled = async (locator: Locator) => {
   await expect(locator).not.toHaveAttribute("data-settling", "true");
   await expect(locator).not.toHaveAttribute("data-dragging", "true");
   await expect(locator).not.toHaveAttribute("data-resizing", "true");
+  await expect
+    .poll(() =>
+      locator.evaluate(
+        (el) =>
+          // Finished animations with fill: forwards stay listed; skip them.
+          el
+            .getAnimations({ subtree: true })
+            .filter((animation) => animation.playState !== "finished").length
+      )
+    )
+    .toBe(0);
   let previous = await box(locator);
   await expect
     .poll(async () => {

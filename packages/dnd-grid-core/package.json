@@ -52,6 +52,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "fast-check": "^5.0.1",
     "typescript": "7.0.2",
     "ultracite": "7.9.3",
     "vitest": "^5.0.0"

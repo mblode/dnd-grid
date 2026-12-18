@@ -308,7 +308,9 @@ export const moveElementAwayFromCollision = <TData>(
         cols
       );
     }
-    if (collisionNorth && compactorType === null) {
+    // Without a compactor the two items swap rows, which would move a
+    // static item. A static item stays put.
+    if (collisionNorth && compactorType === null && !collidesWith.static) {
       collidesWith.y = itemToMove.y;
       itemToMove.y += itemToMove.h;
       return [...layout];

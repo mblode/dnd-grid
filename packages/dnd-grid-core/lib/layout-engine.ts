@@ -496,6 +496,14 @@ export const createLayoutEngine = <TData = unknown>(
       const { compactor, constraints, cols } = currentOptions;
       const handle = cmd.handle ?? "se";
       const layout = cloneLayout(getState().layout);
+
+      // A static item is locked: resize refuses it, as move does
+      // (moveElement), unless the item opts back in.
+      const target = getLayoutItem(layout, cmd.id);
+      if (target?.static && target.resizable !== true) {
+        return getState();
+      }
+
       const context = createConstraintContext(currentOptions, layout);
       let shouldMoveItem = false;
       let nextX: number | undefined;
@@ -519,9 +527,11 @@ export const createLayoutEngine = <TData = unknown>(
 
         if (["sw", "w", "nw", "n", "ne"].includes(handle)) {
           if (["sw", "nw", "w"].includes(handle)) {
-            nextX = l.x + (l.w - nextW);
-            nextW = l.x !== nextX && (nextX ?? 0) < 0 ? l.w : nextW;
-            nextX = (nextX ?? 0) < 0 ? 0 : nextX;
+            // Grow leftward from the fixed right edge. Past column 0, stop
+            // at the edge, as resizeItemInDirection does for the React grid.
+            const left = l.x + (l.w - nextW);
+            nextW = left < 0 ? l.x + l.w : nextW;
+            nextX = Math.max(0, left);
           }
 
           if (["ne", "n", "nw"].includes(handle)) {
@@ -561,12 +571,14 @@ export const createLayoutEngine = <TData = unknown>(
       }
       let finalLayout = nextLayout;
 
-      if (shouldMoveItem && nextX !== undefined && nextY !== undefined) {
+      // The west handles set only nextX and the north handles only nextY;
+      // the other coordinate stays where it is.
+      if (shouldMoveItem && (nextX !== undefined || nextY !== undefined)) {
         finalLayout = moveElement(
           nextLayout,
           item,
-          nextX,
-          nextY,
+          nextX ?? item.x,
+          nextY ?? item.y,
           true,
           compactor,
           cols

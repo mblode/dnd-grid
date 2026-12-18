@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   horizontalCompactor,
@@ -13,6 +13,7 @@ import {
   cloneLayoutItem,
   collides,
   correctBounds,
+  dedupeLayout,
   getAllCollisions,
   getFirstCollision,
   getLayoutItem,
@@ -327,11 +328,23 @@ describe("utils", () => {
       expect(corrected[0].x).toBe(9);
     });
 
-    it("adjusts items that overflow left", () => {
+    // Regression: an item with a negative x was stretched to the full width.
+    it("moves items that overflow left to column 0 and keeps their width", () => {
       const layout = [createLayoutItem({ x: -5, w: 3 })];
       const corrected = correctBounds(layout, { cols: 12 });
       expect(corrected[0].x).toBe(0);
-      expect(corrected[0].w).toBe(12);
+      expect(corrected[0].w).toBe(3);
+    });
+
+    it("caps the width of an item wider than the grid at cols", () => {
+      const left = correctBounds([createLayoutItem({ x: -2, w: 20 })], {
+        cols: 12,
+      });
+      expect(left[0]).toMatchObject({ w: 12, x: 0 });
+      const right = correctBounds([createLayoutItem({ x: 4, w: 20 })], {
+        cols: 12,
+      });
+      expect(right[0]).toMatchObject({ w: 12, x: 0 });
     });
 
     it("moves items above the grid down to row 0", () => {
@@ -370,6 +383,32 @@ describe("utils", () => {
       expect(corrected.length).toBe(2);
       expect(corrected[0].static).toBe(true);
       expect(corrected[1].static).toBe(true);
+    });
+  });
+
+  describe("dedupeLayout", () => {
+    it("keeps the first item for each id and reports the rest", () => {
+      const first = createLayoutItem({ id: "a", x: 0 });
+      const other = createLayoutItem({ id: "b", x: 1 });
+      const onDuplicate = vi.fn();
+      const deduped = dedupeLayout(
+        [
+          first,
+          other,
+          createLayoutItem({ id: "a", x: 5 }),
+          createLayoutItem({ id: "a", x: 6 }),
+        ],
+        onDuplicate
+      );
+      expect(deduped).toEqual([first, other]);
+      expect(deduped[0]).toBe(first);
+      expect(onDuplicate.mock.calls).toEqual([["a"], ["a"]]);
+    });
+
+    it("returns the same array when every id is unique", () => {
+      const onDuplicate = vi.fn();
+      expect(dedupeLayout(simpleLayout, onDuplicate)).toBe(simpleLayout);
+      expect(onDuplicate).not.toHaveBeenCalled();
     });
   });
 

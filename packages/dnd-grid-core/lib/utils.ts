@@ -125,9 +125,10 @@ export const correctBounds = <TData>(
       l.x = bounds.cols - l.w;
     }
 
+    // Left of the grid: move to column 0 and keep the width, capped at cols.
     if (l.x < 0) {
       l.x = 0;
-      l.w = bounds.cols;
+      l.w = Math.min(l.w, bounds.cols);
     }
 
     if (l.y < 0) {
@@ -144,6 +145,30 @@ export const correctBounds = <TData>(
   }
 
   return layout;
+};
+
+/**
+ * Keeps the first item for each id and drops later items with the same id,
+ * calling `onDuplicate` once per dropped item. Returns `layout` itself when
+ * every id is unique.
+ */
+export const dedupeLayout = <TData>(
+  layout: Layout<TData>,
+  onDuplicate?: (id: string) => void
+): Layout<TData> => {
+  const seen = new Set<string>();
+  let deduped: LayoutItem<TData>[] | undefined;
+  for (let i = 0, len = layout.length; i < len; i++) {
+    const item = layout[i];
+    if (seen.has(item.id)) {
+      deduped ??= layout.slice(0, i);
+      onDuplicate?.(item.id);
+      continue;
+    }
+    seen.add(item.id);
+    deduped?.push(item);
+  }
+  return deduped ?? layout;
 };
 
 export const getLayoutItem = <TData>(

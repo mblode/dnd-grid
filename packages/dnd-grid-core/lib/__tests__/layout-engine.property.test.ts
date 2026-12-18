@@ -255,3 +255,31 @@ describe("createLayoutEngine resize keeps the opposite edge", () => {
     );
   });
 });
+
+// Reflow moves an item left of the grid to column 0 and keeps its width,
+// capped at cols. It used to stretch such an item to the full grid width.
+describe("createLayoutEngine reflow with a negative x", () => {
+  it("keeps the width, capped at cols", async () => {
+    await fc.assert(
+      fc.property(
+        fc.integer({ max: -1, min: -3 * COLS }),
+        fc.integer({ max: 10, min: 0 }),
+        fc.integer({ max: 3 * COLS, min: 1 }),
+        fc.integer({ max: 4, min: 1 }),
+        (x, y, w, h) => {
+          const engine = createLayoutEngine(options(verticalOverlapCompactor));
+          engine.commands.reflow({
+            layout: [{ h, id: "a", w, x, y }],
+            type: "reflow",
+          });
+          const [after] = engine.getState().layout;
+
+          expect(after.x).toBe(0);
+          expect(after.w).toBe(Math.min(w, COLS));
+          expect(after.h).toBe(h);
+        }
+      ),
+      { numRuns: 500 }
+    );
+  });
+});

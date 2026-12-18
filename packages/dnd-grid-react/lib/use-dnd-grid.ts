@@ -5,6 +5,7 @@ import {
   normalizeSpacing,
   resolveAnimationConfig,
   resolveCompactor as resolveDefaultCompactor,
+  dedupeLayout,
   validateLayout,
   verticalCompactor,
 } from "@dnd-grid/core";
@@ -564,13 +565,23 @@ export const useDndGrid = <TData = unknown>(
   incomingProps: UseDndGridOptions<TData>
 ): UseDndGridResult<TData> => {
   const mergedProps = { ...defaultProps, ...incomingProps } as Props<TData>;
-  const validatedLayout = React.useMemo(
-    () =>
-      mergedProps.validation
-        ? validateLayout(mergedProps.layout)
-        : mergedProps.layout,
-    [mergedProps.layout, mergedProps.validation]
-  );
+  const duplicateIdErrorsRef = React.useRef(new Set<string>());
+  const validatedLayout = React.useMemo(() => {
+    // Validation throws on a duplicate id. Without it, keep the first item
+    // with each id: duplicates break React keys and layout lookups.
+    const layout = mergedProps.validation
+      ? validateLayout(mergedProps.layout)
+      : mergedProps.layout;
+    return dedupeLayout(layout, (id) => {
+      if (!isDevelopment || duplicateIdErrorsRef.current.has(id)) {
+        return;
+      }
+      duplicateIdErrorsRef.current.add(id);
+      console.error(
+        `DndGrid: Duplicate layout item id "${id}". Only the first item with this id is used.`
+      );
+    });
+  }, [mergedProps.layout, mergedProps.validation]);
   const props = { ...mergedProps, layout: validatedLayout } as Props<TData>;
   const hasLayoutProp = Object.hasOwn(incomingProps, "layout");
   const dropEnabled =

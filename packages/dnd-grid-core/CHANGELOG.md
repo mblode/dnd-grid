@@ -1,5 +1,14 @@
 # @dnd-grid/core
 
+## 1.3.2
+
+### Patch Changes
+
+- 8b1a84e: Fix the headless layout engine's resize from the west and north handles. Resizing from `w` or `sw` grew the item rightward past the last column, and `n` or `ne` grew it downward; the opposite edge now stays fixed, and a west resize past column 0 stops at the edge, as the React grid does. `resize` now refuses static items, as `move` already did. Without a compactor, a move no longer swaps a static item out of its place.
+- 1553067: Fix items left of the grid and duplicate layout ids. `correctBounds` now moves an item with a negative `x` to column 0 and keeps its width (capped at `cols`) instead of stretching it to the full width. `DndGrid` now always keeps the first layout item with a given id and drops later ones, even with validation off, and logs a console error naming the id in development. With validation on, a duplicate id still throws. New `dedupeLayout` helper in `@dnd-grid/core`.
+- 8b1a84e: Fix layouts with items above the grid (negative `y`, which validation allows). `correctBounds` now moves them to row 0, and vertical compaction clamps before checking collisions, so two such items no longer end up on the same cell.
+- 8b1a84e: Resizing from the north or west handle past the top or left edge now stops at the edge and keeps the opposite edge fixed, instead of sliding the item. Fixes the engine's `resize` and `useDndGrid().resize()` for the n/ne/nw handles, and `useDndGrid().resize()` for the w/sw/nw handles. The engine, the hook and the item's drag handler now share `resizeItemInDirection` for this.
+
 ## 1.3.1
 
 ## 1.3.0

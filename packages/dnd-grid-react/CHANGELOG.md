@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.2
+
+### Patch Changes
+
+- 1553067: Fix items left of the grid and duplicate layout ids. `correctBounds` now moves an item with a negative `x` to column 0 and keeps its width (capped at `cols`) instead of stretching it to the full width. `DndGrid` now always keeps the first layout item with a given id and drops later ones, even with validation off, and logs a console error naming the id in development. With validation on, a duplicate id still throws. New `dedupeLayout` helper in `@dnd-grid/core`.
+- 8b1a84e: Resizing from the north or west handle past the top or left edge now stops at the edge and keeps the opposite edge fixed, instead of sliding the item. Fixes the engine's `resize` and `useDndGrid().resize()` for the n/ne/nw handles, and `useDndGrid().resize()` for the w/sw/nw handles. The engine, the hook and the item's drag handler now share `resizeItemInDirection` for this.
+- Updated dependencies [8b1a84e]
+- Updated dependencies [1553067]
+- Updated dependencies [8b1a84e]
+- Updated dependencies [8b1a84e]
+  - @dnd-grid/core@1.3.2
+
 ## 1.3.1
 
 ### Patch Changes

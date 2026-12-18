@@ -80,7 +80,8 @@ export class Store {
   constructor() {
     makeAutoObservable(this, undefined, { autoBind: true });
 
-    makePersistable(this, {
+    // Hydration runs in the background; isHydrated reports when it is done.
+    void makePersistable(this, {
       name: "perfect-dnd-store",
       properties: ["blocksData", "dragSwingSettings"],
       storage: typeof window === "undefined" ? undefined : window.localStorage,

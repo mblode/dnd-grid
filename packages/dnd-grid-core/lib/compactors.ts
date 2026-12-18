@@ -57,7 +57,9 @@ export function compactItemVertical<TData>(
   fullLayout: Layout<TData>,
   maxY: number
 ): LayoutItem<TData> {
-  (l as Mutable<LayoutItem<TData>>).y = Math.min(maxY, l.y);
+  // Clamp to row 0 before checking collisions: an item that starts above
+  // the grid would otherwise miss an item it lands on once clamped.
+  (l as Mutable<LayoutItem<TData>>).y = Math.max(0, Math.min(maxY, l.y));
 
   while (l.y > 0 && !getFirstCollision(compareWith, l)) {
     (l as Mutable<LayoutItem<TData>>).y--;

@@ -130,6 +130,10 @@ export const correctBounds = <TData>(
       l.w = bounds.cols;
     }
 
+    if (l.y < 0) {
+      l.y = 0;
+    }
+
     if (l.static) {
       while (getFirstCollision(collidesWith, l)) {
         l.y++;
@@ -308,7 +312,9 @@ export const moveElementAwayFromCollision = <TData>(
         cols
       );
     }
-    if (collisionNorth && compactorType === null) {
+    // Without a compactor the two items swap rows, which would move a
+    // static item. A static item stays put.
+    if (collisionNorth && compactorType === null && !collidesWith.static) {
       collidesWith.y = itemToMove.y;
       itemToMove.y += itemToMove.h;
       return [...layout];
@@ -378,7 +384,9 @@ const resizeNorth: ResizeHandler = (
   return {
     left,
     width,
-    height: constrainHeight(top, currentSize.height, height),
+    // Past the top edge, stop there and keep the bottom edge, as resizeWest
+    // does for the left edge.
+    height: top < 0 ? currentSize.top + currentSize.height : height,
     top: constrainTop(top),
   };
 };
@@ -479,6 +487,11 @@ const ordinalResizeHandlerMap: Record<ResizeHandleAxis, ResizeHandler> = {
   nw: resizeNorthWest,
 };
 
+/**
+ * Resizes from one handle, keeping the opposite edge fixed and stopping at
+ * the top and left edges. Works in any unit: the grid passes columns and
+ * rows with `containerWidth: Infinity`, the item's drag handler passes pixels.
+ */
 export const resizeItemInDirection = (
   direction: ResizeHandleAxis,
   currentSize: Position,

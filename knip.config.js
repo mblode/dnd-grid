@@ -21,6 +21,8 @@ export default {
   // which is what actually supplies `node_modules/.bin/tsc`. Nothing imports
   // either, so knip reads it as unused; removing it leaves no `tsc` at all.
   // `undici` is a root pin that forces the patched version for jsdom and miniflare.
+  // Stryker loads this through stryker.config.mjs, which knip does not follow.
+  ignore: ["packages/dnd-grid-core/vitest.stryker.config.ts"],
   ignoreDependencies: ["@typescript/typescript6", "undici"],
   workspaces: {
     "apps/docs": {

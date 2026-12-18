@@ -306,6 +306,20 @@ describe("utils", () => {
     });
   });
 
+  describe("compacting items that start above the grid", () => {
+    // Two items at y -1 used to land on the same cell: each was compared
+    // with the other before being clamped to row 0.
+    it("does not stack them on the same cell", () => {
+      const layout = [
+        createLayoutItem({ h: 1, id: "a", w: 1, x: 0, y: -1 }),
+        createLayoutItem({ h: 1, id: "b", w: 1, x: 0, y: -1 }),
+      ];
+      const compacted = verticalCompactor.compact(layout, 12);
+      expect(collides(compacted[0], compacted[1])).toBe(false);
+      expect(compacted.map((item) => item.y).sort()).toEqual([0, 1]);
+    });
+  });
+
   describe("correctBounds", () => {
     it("moves items that overflow right", () => {
       const layout = [createLayoutItem({ x: 11, w: 3 })];
@@ -318,6 +332,12 @@ describe("utils", () => {
       const corrected = correctBounds(layout, { cols: 12 });
       expect(corrected[0].x).toBe(0);
       expect(corrected[0].w).toBe(12);
+    });
+
+    it("moves items above the grid down to row 0", () => {
+      const layout = [createLayoutItem({ y: -3 })];
+      const corrected = correctBounds(layout, { cols: 12 });
+      expect(corrected[0].y).toBe(0);
     });
 
     it("does not modify items within bounds", () => {
@@ -628,6 +648,23 @@ describe("utils", () => {
       const newSize = { ...position, width: 200 };
       const result = resizeItemInDirection("w", position, newSize, 1000);
       expect(result.left).toBeGreaterThanOrEqual(0);
+    });
+
+    it("stops at the left edge and keeps the right edge for west resize", () => {
+      const position = { left: 10, top: 0, width: 100, height: 100 };
+      const result = resizeItemInDirection("w", position, { width: 200 }, 1000);
+      expect(result).toMatchObject({ left: 0, width: 110 });
+    });
+
+    it("stops at the top edge and keeps the bottom edge for north resize", () => {
+      const position = { left: 0, top: 50, width: 100, height: 100 };
+      const result = resizeItemInDirection(
+        "n",
+        position,
+        { height: 200 },
+        1000
+      );
+      expect(result).toMatchObject({ height: 150, top: 0 });
     });
 
     it("handles corner resize ne", () => {

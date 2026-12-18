@@ -37,3 +37,11 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# Stryker mutation testing
+.stryker-tmp/
+**/reports/mutation/
+
+# Playwright
+**/test-results/
+**/playwright-report/

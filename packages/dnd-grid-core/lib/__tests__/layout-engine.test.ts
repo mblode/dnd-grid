@@ -111,3 +111,83 @@ describe("createLayoutEngine", () => {
     expect(() => createLayoutEngine(options)).toThrow(VALIDATION_ERROR_REGEX);
   });
 });
+
+describe("createLayoutEngine resize handles", () => {
+  const resize = (
+    item: { x: number; y: number; w: number; h: number; static?: boolean },
+    size: { w: number; h: number },
+    handle?: "n" | "ne" | "nw" | "sw" | "w"
+  ) => {
+    const engine = createLayoutEngine({ ...baseOptions, cols: 6 });
+    engine.setState({ layout: [{ id: "a", ...item }] });
+    engine.commands.resize({ id: "a", type: "resize", ...size, handle });
+    const [{ h, w, x, y }] = engine.getState().layout;
+    return { h, w, x, y };
+  };
+
+  it("grows leftward from the west handle, keeping the right edge", () => {
+    expect(resize({ h: 1, w: 3, x: 2, y: 0 }, { h: 1, w: 5 }, "w")).toEqual({
+      h: 1,
+      w: 5,
+      x: 0,
+      y: 0,
+    });
+  });
+
+  it("stops at row 0 when the north handle grows past it", () => {
+    expect(resize({ h: 1, w: 1, x: 0, y: 3 }, { h: 6, w: 1 }, "n")).toEqual({
+      h: 4,
+      w: 1,
+      x: 0,
+      y: 0,
+    });
+  });
+
+  it("stops at column 0 when the west handle grows past it", () => {
+    expect(resize({ h: 1, w: 3, x: 2, y: 0 }, { h: 1, w: 6 }, "w")).toEqual({
+      h: 1,
+      w: 5,
+      x: 0,
+      y: 0,
+    });
+  });
+
+  it("grows left and down from the south-west handle", () => {
+    expect(resize({ h: 1, w: 2, x: 4, y: 0 }, { h: 2, w: 4 }, "sw")).toEqual({
+      h: 2,
+      w: 4,
+      x: 2,
+      y: 0,
+    });
+  });
+
+  it("grows left and up from the north-west handle", () => {
+    expect(resize({ h: 2, w: 2, x: 3, y: 3 }, { h: 3, w: 3 }, "nw")).toEqual({
+      h: 3,
+      w: 3,
+      x: 2,
+      y: 2,
+    });
+  });
+
+  it("grows upward from the north handles, keeping the bottom edge", () => {
+    expect(resize({ h: 1, w: 1, x: 0, y: 3 }, { h: 3, w: 1 }, "n")).toEqual({
+      h: 3,
+      w: 1,
+      x: 0,
+      y: 1,
+    });
+    expect(resize({ h: 1, w: 1, x: 0, y: 3 }, { h: 3, w: 2 }, "ne")).toEqual({
+      h: 3,
+      w: 2,
+      x: 0,
+      y: 1,
+    });
+  });
+
+  it("refuses to resize a static item, as move does", () => {
+    expect(
+      resize({ h: 1, static: true, w: 1, x: 0, y: 0 }, { h: 2, w: 2 })
+    ).toEqual({ h: 1, w: 1, x: 0, y: 0 });
+  });
+});

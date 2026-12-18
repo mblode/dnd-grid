@@ -21,6 +21,7 @@ import {
   getAllCollisions,
   getLayoutItem,
   moveElement,
+  resizeItemInDirection,
   withLayoutItem,
 } from "./utils";
 
@@ -496,6 +497,14 @@ export const createLayoutEngine = <TData = unknown>(
       const { compactor, constraints, cols } = currentOptions;
       const handle = cmd.handle ?? "se";
       const layout = cloneLayout(getState().layout);
+
+      // A static item is locked: resize refuses it, as move does
+      // (moveElement), unless the item opts back in.
+      const target = getLayoutItem(layout, cmd.id);
+      if (target?.static && target.resizable !== true) {
+        return getState();
+      }
+
       const context = createConstraintContext(currentOptions, layout);
       let shouldMoveItem = false;
       let nextX: number | undefined;
@@ -514,24 +523,17 @@ export const createLayoutEngine = <TData = unknown>(
           context
         );
 
-        nextW = constrainedSize.w;
-        nextH = constrainedSize.h;
-
-        if (["sw", "w", "nw", "n", "ne"].includes(handle)) {
-          if (["sw", "nw", "w"].includes(handle)) {
-            nextX = l.x + (l.w - nextW);
-            nextW = l.x !== nextX && (nextX ?? 0) < 0 ? l.w : nextW;
-            nextX = (nextX ?? 0) < 0 ? 0 : nextX;
-          }
-
-          if (["ne", "n", "nw"].includes(handle)) {
-            nextY = l.y + (l.h - nextH);
-            nextH = l.y !== nextY && (nextY ?? 0) < 0 ? l.h : nextH;
-            nextY = (nextY ?? 0) < 0 ? 0 : nextY;
-          }
-
-          shouldMoveItem = true;
-        }
+        const next = resizeItemInDirection(
+          handle,
+          { left: l.x, top: l.y, width: l.w, height: l.h },
+          { width: constrainedSize.w, height: constrainedSize.h },
+          Number.POSITIVE_INFINITY
+        );
+        nextW = next.width;
+        nextH = next.height;
+        nextX = next.left;
+        nextY = next.top;
+        shouldMoveItem = nextX !== l.x || nextY !== l.y;
 
         if (compactor.preventCollision && !compactor.allowOverlap) {
           const collisions = getAllCollisions(layout, {
@@ -561,12 +563,14 @@ export const createLayoutEngine = <TData = unknown>(
       }
       let finalLayout = nextLayout;
 
-      if (shouldMoveItem && nextX !== undefined && nextY !== undefined) {
+      // The west handles set only nextX and the north handles only nextY;
+      // the other coordinate stays where it is.
+      if (shouldMoveItem && (nextX !== undefined || nextY !== undefined)) {
         finalLayout = moveElement(
           nextLayout,
           item,
-          nextX,
-          nextY,
+          nextX ?? item.x,
+          nextY ?? item.y,
           true,
           compactor,
           cols

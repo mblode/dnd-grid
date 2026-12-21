@@ -7,10 +7,9 @@ export const siteUrl = `https://blode.co${basePath}`;
 
 export const siteConfig = {
   name: "DnD Grid",
-  version: "0.1.0",
   // SERP meta, Open Graph, Twitter, and JSON-LD share this string (≤160 chars).
   description:
-    "React drag-and-drop grid with resize, collision handling, compaction, and responsive breakpoints. For dashboards and editors.",
+    "React dashboard grid with tiles people can drag, resize and reorder. Responsive breakpoints, keyboard support, React 18 and 19.",
   url: siteUrl,
   links: {
     github: "https://github.com/mblode/dnd-grid",

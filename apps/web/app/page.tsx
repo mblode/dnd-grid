@@ -26,6 +26,21 @@ const USAGE_COMPONENT_SNIPPET = `<DndGrid
   ))}
 </DndGrid>`;
 
+const comparison = [
+  {
+    title: "Use dnd-grid when",
+    body: "You want people to move tiles as well as resize them from the keyboard, with screen reader announcements. You also get spring drag motion that respects reduced motion, and a grid that measures its own width.",
+  },
+  {
+    title: "Use react-grid-layout when",
+    body: "You want the established option. Its README lists Grafana, Kibana and Metabase among the projects using it. It can also drag tiles between grids and lay out right to left, which dnd-grid can’t. It resizes from the keyboard, but its docs don’t describe moving tiles that way.",
+  },
+  {
+    title: "Use gridstack when",
+    body: "Your dashboard isn’t only React. It is a TypeScript library with no dependencies that ships Angular, React and Vue wrappers. It also has nested grids and print layouts built in.",
+  },
+];
+
 const highlighterOptions = {
   themes: ["github-light", "github-dark"],
   langs: ["bash", "css", "tsx"],
@@ -84,7 +99,7 @@ export default async function Home() {
                   React drag-and-drop grid
                 </h1>
                 <p className="mx-auto mt-4 max-w-125 text-balance text-center font-sans text-2xl text-foreground/60 md:text-3xl">
-                  A drag-and-drop, resizable grid layout for React
+                  Dashboard tiles people can drag, resize and reorder
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -143,7 +158,8 @@ export default async function Home() {
                   DnD Grid turns React children into draggable and resizable
                   tiles. You own the layout state; the library handles pointer
                   and keyboard interaction, collision detection, compaction,
-                  responsive columns, and size constraints.
+                  responsive columns, and size constraints. It works with React
+                  18 and 19 and is MIT licensed.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm">
                   <Link
@@ -251,6 +267,52 @@ export default async function Home() {
                         }}
                       />
                     </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <h2
+                      className="scroll-mt-8 font-sans font-semibold text-2xl text-foreground tracking-tight"
+                      id="compare"
+                    >
+                      When to use dnd-grid, and when not to
+                    </h2>
+                    <p className="max-w-3xl text-muted-foreground leading-relaxed">
+                      dnd-grid is based on react-grid-layout and is an
+                      alternative to it. gridstack does the same job for any
+                      framework. All three are MIT licensed and let you save a
+                      layout as JSON.
+                    </p>
+                    <dl className="space-y-6">
+                      {comparison.map((item) => (
+                        <div className="max-w-3xl space-y-1" key={item.title}>
+                          <dt className="font-medium">{item.title}</dt>
+                          <dd className="text-muted-foreground leading-relaxed">
+                            {item.body}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p className="text-muted-foreground text-sm">
+                      Checked on 21 December 2026 against the docs for{" "}
+                      <a
+                        className="underline underline-offset-4"
+                        href="https://github.com/react-grid-layout/react-grid-layout"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        react-grid-layout 3.1.0
+                      </a>{" "}
+                      and{" "}
+                      <a
+                        className="underline underline-offset-4"
+                        href="https://github.com/gridstack/gridstack.js"
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        gridstack 14.1.1
+                      </a>
+                      .
+                    </p>
                   </div>
                 </div>
               </div>

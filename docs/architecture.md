@@ -5,7 +5,7 @@ Adoption pass over the existing monorepo: guardrails, boundary enforcement, and 
 ## Context and constraints
 
 - Two published packages (`@dnd-grid/core`, `@dnd-grid/react`) plus three private apps. Solo maintainer, so every convention has to be enforced by an exit code rather than by review.
-- `@dnd-grid/react` supports React 17+, which constrains component style (`forwardRef` stays).
+- `@dnd-grid/react` supports React 18 and 19, and 18 is what constrains component style (`forwardRef` stays).
 - Quality bar: the published type surface must resolve for consumers, and the layout engine's 169 tests must gate merges.
 
 ## Repo shape

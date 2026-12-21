@@ -2,9 +2,11 @@
 
 # [dnd-grid](https://blode.co/dnd-grid)
 
-**A draggable and resizable grid layout for React, with weighted drag physics and a headless layout engine**
+**A React dashboard grid with tiles people can drag, resize and reorder**
 
-Give users a dashboard they can rearrange, and get the new layout back as JSON.
+Users rearrange the dashboard, and you get the new layout back as JSON. Works with React 18 and 19.
+
+[Site and live demo](https://blode.co/dnd-grid) · [Docs](https://blode.co/dnd-grid/docs) · [How it compares](https://blode.co/dnd-grid#compare)
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@dnd-grid/react">
@@ -78,7 +80,8 @@ export function Dashboard() {
 
 ## Notes
 
-- Works with React 17, 18, and 19.
+- Works with React 18 and 19.
+- An alternative to [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout) and gridstack's React wrapper. The [comparison](https://blode.co/dnd-grid#compare) says when each one is the better choice.
 - `@dnd-grid/core` is the same layout engine with no React dependency, for building an adapter to another framework.
 - Based on [react-grid-layout](https://github.com/react-grid-layout/react-grid-layout) by Samuel Reed, adding weighted drag physics, edge auto-scroll, touch drag delay, and stronger styling defaults.
 

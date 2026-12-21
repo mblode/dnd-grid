@@ -1,19 +1,23 @@
 {
   "name": "@dnd-grid/react",
   "version": "1.3.1",
-  "description": "A drag-and-drop (DnD), resizable grid layout for React",
+  "description": "React dashboard grid with tiles people can drag, resize and reorder. Responsive breakpoints, keyboard support, React 18 and 19.",
   "keywords": [
+    "dashboard",
     "dnd",
     "drag",
+    "drag-and-drop",
     "draggable",
     "fluid",
     "grid",
+    "grid-layout",
     "react",
+    "reorder",
     "resizable",
     "resize",
     "responsive"
   ],
-  "homepage": "https://github.com/mblode/dnd-grid",
+  "homepage": "https://blode.co/dnd-grid",
   "bugs": {
     "url": "https://github.com/mblode/dnd-grid/issues"
   },
@@ -21,7 +25,8 @@
   "author": "Matthew Blode <mblode@users.noreply.github.com> (https://github.com/mblode)",
   "repository": {
     "type": "git",
-    "url": "git@github.com:mblode/dnd-grid.git"
+    "url": "git+https://github.com/mblode/dnd-grid.git",
+    "directory": "packages/dnd-grid-react"
   },
   "files": [
     "dist"

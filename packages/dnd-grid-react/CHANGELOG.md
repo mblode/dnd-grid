@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.4.0
+
+### Minor Changes
+
+- fd6c659: Drop React 17 from the peer dependency range. The grid calls `useSyncExternalStore`, which React 17 does not have, so it already crashed there. React 18 and 19 are supported.
+
+### Patch Changes
+
+- ef28915: Point the package homepage and README at https://blode.co/dnd-grid, and describe both packages in plain terms. The README now says React 18 and 19: the grid calls `useSyncExternalStore`, which React 17 does not have.
+- 1553067: Fix items left of the grid and duplicate layout ids. `correctBounds` now moves an item with a negative `x` to column 0 and keeps its width (capped at `cols`) instead of stretching it to the full width. `DndGrid` now always keeps the first layout item with a given id and drops later ones, even with validation off, and logs a console error naming the id in development. With validation on, a duplicate id still throws. New `dedupeLayout` helper in `@dnd-grid/core`.
+- 8b1a84e: Resizing from the north or west handle past the top or left edge now stops at the edge and keeps the opposite edge fixed, instead of sliding the item. Fixes the engine's `resize` and `useDndGrid().resize()` for the n/ne/nw handles, and `useDndGrid().resize()` for the w/sw/nw handles. The engine, the hook and the item's drag handler now share `resizeItemInDirection` for this.
+- Updated dependencies [ef28915]
+- Updated dependencies [8b1a84e]
+- Updated dependencies [1553067]
+- Updated dependencies [8b1a84e]
+- Updated dependencies [8b1a84e]
+  - @dnd-grid/core@1.4.0
+
 ## 1.3.1
 
 ### Patch Changes

@@ -1,7 +1,11 @@
 ---
 title: Introduction
-description: Drag-and-drop grid layout for React.
+description: React dashboard grid with tiles people can drag, resize and reorder. Responsive breakpoints, keyboard support, React 18 and 19.
 ---
+
+[dnd-grid](https://blode.co/dnd-grid) is a React dashboard grid. People drag, resize and reorder the tiles, and `onLayoutChange` gives you the new layout to save as JSON. It works with React 18 and 19 and is MIT licensed.
+
+It is based on react-grid-layout and is an alternative to it. The [comparison](https://blode.co/dnd-grid#compare) says when react-grid-layout or gridstack is the better choice.
 
 ## Usage
 
@@ -31,6 +35,7 @@ export default function Dashboard() {
 - **Drag and resize:** Configurable handles and smooth interactions.
 - **Responsive layouts:** Helpers for breakpoints and container width.
 - **Compaction and constraints:** Control packing, collisions, and bounds.
+- **Keyboard support:** Move and resize tiles with the arrow keys, with screen reader announcements.
 - **Styling hooks:** CSS variables, data attributes, and item state helpers.
 
 ## Core engine vs React adapter

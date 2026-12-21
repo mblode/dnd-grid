@@ -1,7 +1,10 @@
 # @dnd-grid/core
 
-Headless layout engine and grid utilities for dnd-grid. Use this package to
-build adapters for non-React runtimes or custom renderers.
+Headless layout engine and grid utilities for [dnd-grid](https://blode.co/dnd-grid).
+Use this package to build adapters for non-React runtimes or custom renderers.
+For React, install `@dnd-grid/react` instead.
+
+Docs: https://blode.co/dnd-grid/docs
 
 ## Installation
 

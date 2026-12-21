@@ -1,5 +1,7 @@
 import { asset, siteConfig } from "@/lib/config";
 
+import { version } from "../../../packages/dnd-grid-react/package.json";
+
 /*
  * blode.co/projects is this same origin behind a rewrite, so the hub link is
  * internal: same tab, and no rel="noopener noreferrer". That edge back to the
@@ -28,7 +30,7 @@ export const SiteFooter = () => (
       </a>
     </div>
     <div className="flex items-center gap-2 text-muted-foreground/30">
-      <span className="text-muted-foreground">v{siteConfig.version}</span>
+      <span className="text-muted-foreground">v{version}</span>
       <span aria-hidden="true">·</span>
       <a
         className="text-muted-foreground transition-colors hover:text-foreground"

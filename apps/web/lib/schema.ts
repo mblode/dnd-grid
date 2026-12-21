@@ -92,6 +92,7 @@ export const siteGraph = graphJsonLd([
   {
     "@id": schemaId.software,
     "@type": "SoftwareSourceCode",
+    alternateName: ["dnd-grid", "@dnd-grid/react"],
     author: { "@id": schemaId.person },
     codeRepository: siteConfig.links.github,
     description: siteConfig.description,
@@ -107,7 +108,9 @@ export const siteGraph = graphJsonLd([
     programmingLanguage: "TypeScript",
     publisher: { "@id": schemaId.organization },
     runtimePlatform: "React",
-    url: siteConfig.links.npm,
+    sameAs: siteConfig.links.npm,
+    // The canonical page, not the registry listing.
+    url: siteConfig.url,
   },
   breadcrumbNode([]),
 ]);

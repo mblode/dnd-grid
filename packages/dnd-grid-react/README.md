@@ -1,6 +1,12 @@
 # @dnd-grid/react
 
-A drag-and-drop (DnD), resizable grid layout with responsive breakpoints for React.
+A React dashboard grid with tiles people can drag, resize and reorder. It has
+responsive breakpoints and keyboard support, and hands the layout back as JSON.
+Works with React 18 and 19.
+
+- Site and live demo: https://blode.co/dnd-grid
+- Docs: https://blode.co/dnd-grid/docs
+- Compared with react-grid-layout and gridstack: https://blode.co/dnd-grid#compare
 
 ## Installation
 

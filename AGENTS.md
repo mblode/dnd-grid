@@ -60,5 +60,5 @@ npm run workers:deploy               # deploy to Cloudflare
 - Framework-agnostic logic goes in `@dnd-grid/core` and is imported directly by the react package. Do not add a module whose entire body forwards core; import `@dnd-grid/core` at the use site. (`lib/utils.ts` and `lib/types.ts` do mix their own declarations with core re-exports; that is tolerated, not a pattern to copy.)
 - Use `const` by default, `let` only when reassignment is needed, never `var`.
 - Use `unknown` over `any`. Prefer type narrowing over assertions.
-- `packages/dnd-grid-react` supports React 17+, so `forwardRef` is required there. `apps/web` is React 19 and should use ref-as-a-prop.
+- `packages/dnd-grid-react` supports React 18 and 19, so `forwardRef` is required there. `apps/web` is React 19 and should use ref-as-a-prop.
 - Next.js (`apps/web`): use `<Image>`, App Router metadata API, Server Components for data fetching.

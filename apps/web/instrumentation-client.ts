@@ -25,6 +25,8 @@ if (!isLocalHost()) {
       return kept;
     },
     defaults: "2026-05-30",
-    ui_host: "[REDACTED]",
+    // Surveys are unused, and their script is 47KB.
+    disable_surveys: true,
+    ui_host: "https://us.posthog.com",
   });
 }

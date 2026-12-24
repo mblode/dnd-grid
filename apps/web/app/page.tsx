@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getSingletonHighlighter } from "shiki";
 
 import { BlocksGrid } from "@/components/blocks-grid";
@@ -162,30 +161,30 @@ export default async function Home() {
                   18 and 19 and is MIT licensed.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-                  <Link
+                  <a
                     className="underline underline-offset-4"
-                    href="/examples/basic"
+                    href={`${siteConfig.links.docs}/examples/basic`}
                   >
                     Basic controlled grid
-                  </Link>
-                  <Link
+                  </a>
+                  <a
                     className="underline underline-offset-4"
-                    href="/examples/responsive"
+                    href={`${siteConfig.links.docs}/examples/responsive`}
                   >
                     Responsive dashboard
-                  </Link>
-                  <Link
+                  </a>
+                  <a
                     className="underline underline-offset-4"
-                    href="/examples/constraints"
+                    href={`${siteConfig.links.docs}/examples/constraints`}
                   >
                     Constrained resizing
-                  </Link>
-                  <Link
+                  </a>
+                  <a
                     className="underline underline-offset-4"
-                    href="/examples/localstorage"
+                    href={`${siteConfig.links.docs}/examples/localstorage`}
                   >
                     Saved layouts
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>
